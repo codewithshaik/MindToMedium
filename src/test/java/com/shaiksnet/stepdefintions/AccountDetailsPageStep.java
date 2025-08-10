@@ -9,6 +9,8 @@ import io.cucumber.datatable.DataTable;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 
+import java.io.IOException;
+
 public class AccountDetailsPageStep {
     private final AccountDetailsPage accountDetailsPage = new AccountDetailsPage(Hooks.getDriver());
 
@@ -88,5 +90,10 @@ public class AccountDetailsPageStep {
 
     @Then("the user logged out of LinkedIn.com")
     public void theUserLoggedOutOfLinkedInCom() {
+    }
+
+    @When("the user creates a new article with AI-generated content")
+    public void theUserCreatesANewArticleWithAIGeneratedContent() throws IOException, InterruptedException {
+        accountDetailsPage.theUserCreatesANewArticleWithAIGeneratedContent();
     }
 }
