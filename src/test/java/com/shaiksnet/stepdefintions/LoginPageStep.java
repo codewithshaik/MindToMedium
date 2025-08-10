@@ -25,4 +25,8 @@ public class LoginPageStep {
     public void theUserLogsIntoLinkedInCom() {
         LoginPage.userLoginIntoLinkedIn();
     }
+
+    @Given("the use logs into Medium.com")
+    public void theUseLogsIntoMediumCom() {
+    }
 }
