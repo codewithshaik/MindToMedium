@@ -1,18 +1,21 @@
 package com.shaiksnet.pages;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.shaiksnet.utility.DataManager;
 import com.shaiksnet.utility.Util;
+import okhttp3.*;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Logger;
 import org.junit.Assert;
 import org.openqa.selenium.*;
-import io.cucumber.datatable.DataTable;
-import org.openqa.selenium.interactions.Actions;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.io.File;
-import java.time.Duration;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 public class AccountDetailsPage {
@@ -87,28 +90,27 @@ public class AccountDetailsPage {
     }
 
 
-
-    public  void theUserUpdateNaukriKeywords() {
+    public void theUserUpdateNaukriKeywords() {
         try {
-              logger.info("In theUserUpdateNaukriKeywords started");
-              WebElement viewProfile = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"viewProfile")));
-              Thread.sleep(2000); // Wait for the element to be visible
-              viewProfile.click();
-           WebElement naukriSkill =  driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"updateHeadLine")));
-           naukriSkill.click();
-           WebElement naukriSkillInput = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"skillInput")));
-           naukriSkillInput.clear();
-           String  skills = get245Chars();
-           naukriSkillInput.sendKeys(skills);
-              WebElement naukriSkillAddButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"naukriSkillSaveBtn")));
+            logger.info("In theUserUpdateNaukriKeywords started");
+            WebElement viewProfile = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "viewProfile")));
+            Thread.sleep(2000); // Wait for the element to be visible
+            viewProfile.click();
+            WebElement naukriSkill = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "updateHeadLine")));
+            naukriSkill.click();
+            WebElement naukriSkillInput = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "skillInput")));
+            naukriSkillInput.clear();
+            String skills = get245Chars();
+            naukriSkillInput.sendKeys(skills);
+            WebElement naukriSkillAddButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "naukriSkillSaveBtn")));
             naukriSkillAddButton.click();
 
             //key skills update
-            WebElement keySkill =  driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"keySkills")));
+            WebElement keySkill = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "keySkills")));
             Thread.sleep(2000);
             keySkill.click();
             Thread.sleep(2000);
-            WebElement keySkillInput = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"keySkillInput")));
+            WebElement keySkillInput = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "keySkillInput")));
             //removeskills
             Thread.sleep(3000); // Wait for skills to load
 
@@ -121,9 +123,8 @@ public class AccountDetailsPage {
             }
             keySkillInput.sendKeys(skills);
             Thread.sleep(2000);
-            WebElement keySkillAddButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"keySkillSaveBtn")));
+            WebElement keySkillAddButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "keySkillSaveBtn")));
             keySkillAddButton.click();
-
 
 
             logger.info("In theUserUpdateNaukriKeywords completed");
@@ -134,12 +135,12 @@ public class AccountDetailsPage {
     }
 
     public void userUploadsTheResumeToNaukriProfile() {
-        try{
+        try {
             logger.info("In userUploadsTheResumeToNaukriProfile Started");
             String path = Util.getProperty("resumePath");
 
             // Get all files in the folder
-            File folder = new File(System.getProperty("user.dir")+path);
+            File folder = new File(System.getProperty("user.dir") + path);
             File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".pdf") || name.toLowerCase().endsWith(".doc") || name.toLowerCase().endsWith(".docx"));
 
             if (files == null || files.length == 0) {
@@ -153,8 +154,7 @@ public class AccountDetailsPage {
             DataManager.setString("randomResume", randomResume.getAbsolutePath().toString());
 
 
-
-            WebElement uploadResumeButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"updateResumeBTn")));
+            WebElement uploadResumeButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "updateResumeBTn")));
 
             // 🔓 Make it visible
             ((JavascriptExecutor) driver).executeScript(
@@ -172,25 +172,23 @@ public class AccountDetailsPage {
             Thread.sleep(3000);
 
 
-
-
-        }catch(Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public void theUserShouldSeeTheUpdatedNaukriProfile() {
-        try{
+        try {
 
             String resumeNameUploaded = DataManager.getString("randomResume");
-            resumeNameUploaded= resumeNameUploaded.replaceAll(".*\\((\\d+)\\)\\.pdf$", "$1");
+            resumeNameUploaded = resumeNameUploaded.replaceAll(".*\\((\\d+)\\)\\.pdf$", "$1");
 
-            WebElement resumeTitle = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"resumeTitle")));
+            WebElement resumeTitle = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "resumeTitle")));
 
-            String resumeNameInNaukri =resumeTitle.getText().trim();
-            resumeNameInNaukri= resumeNameInNaukri.replaceAll(".*?(\\d+)\\.pdf$", "$1");
+            String resumeNameInNaukri = resumeTitle.getText().trim();
+            resumeNameInNaukri = resumeNameInNaukri.replaceAll(".*?(\\d+)\\.pdf$", "$1");
 
-            System.out.println(resumeNameInNaukri+resumeNameUploaded);
+            System.out.println(resumeNameInNaukri + resumeNameUploaded);
 
             if (resumeNameUploaded.equals(resumeNameInNaukri)) {
                 logger.info("Resume uploaded successfully: " + resumeNameInNaukri);
@@ -200,28 +198,28 @@ public class AccountDetailsPage {
                         + resumeNameUploaded, false);
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             logger.error("Failed to verify updated Naukri profile", e);
 
         }
     }
 
     public void theuserapplyforjobsinnaukri() {
-        try{
+        try {
             logger.info("In theuserapplyforjobsinnaukri started");
             Util.waitForPageToLoad(driver);
 
             Thread.sleep(2000); // Wait for the page to load
 
-            WebElement jobsTab = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"jobs")));
+            WebElement jobsTab = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "jobs")));
             Util.waitUntilElementIsClickable(driver, jobsTab);
             jobsTab.click();
 
             Thread.sleep(2000); // Wait for the jobs page to load
 
-            List<WebElement> jobSelectBoxList = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(),"jobCheckboxList")));
-            int count=0;
-             JavascriptExecutor js = (JavascriptExecutor) driver;
+            List<WebElement> jobSelectBoxList = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(), "jobCheckboxList")));
+            int count = 0;
+            JavascriptExecutor js = (JavascriptExecutor) driver;
             List<WebElement> shuffled = new ArrayList<>(jobSelectBoxList);
             Collections.shuffle(shuffled);
 
@@ -246,12 +244,12 @@ public class AccountDetailsPage {
 
             }
 
-            WebElement ApplyButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"applyBtn")));
+            WebElement ApplyButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "applyBtn")));
             ApplyButton.click();
 
             Thread.sleep(2000); // Wait for the apply modal to appear
 
-            WebElement chatExitButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"exitBtn")));
+            WebElement chatExitButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "exitBtn")));
             if (chatExitButton.isDisplayed()) {
                 chatExitButton.click();
             }
@@ -263,18 +261,15 @@ public class AccountDetailsPage {
             driver.navigate().back();
             Thread.sleep(1000); // Wait for the home page to load
             driver.navigate().back();
-             // Wait for the home page to load
+            // Wait for the home page to load
 
             logger.info("In theuserapplyforjobsinnaukri completed");
 
 
-        }catch(Exception e){
+        } catch (Exception e) {
             logger.error("Failed to apply for jobs in Naukri", e);
             Assert.fail("Failed to apply for jobs in Naukri: " + e.getMessage());
         }
-
-
-
 
 
     }
@@ -366,31 +361,31 @@ public class AccountDetailsPage {
 
 
     public void theUserSearchForSDETPeople() {
-        try{
+        try {
             logger.info("In theUserSearchForSDETPeople started");
             String searchKeyword = SreachKey();
             String searchKeyword2 = SreachKey();
             String searchKeyword3 = SreachKey();
-            driver.get("https://www.linkedin.com/search/results/people/?keywords="+searchKeyword+"%20"+searchKeyword2+"%20"+searchKeyword3);
+            driver.get("https://www.linkedin.com/search/results/people/?keywords=" + searchKeyword + "%20" + searchKeyword2 + "%20" + searchKeyword3);
             Thread.sleep(5000);
 
             logger.info("theUserSearchForSDETPeople completed");
 
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.error("Failed to search for SDET people", e);
             Assert.fail("Failed to search for SDET people: " + e.getMessage());
         }
     }
 
     public void theUserSendConnectToRandomPeople() {
-        try{
+        try {
             logger.info("In theUserSendConnectToRandomPeople started");
             int connectionCount = 0;
             JavascriptExecutor js = (JavascriptExecutor) driver;
 
 
             while (connectionCount < 3) {
-                List<WebElement> connectButtons = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(),"connectBtn")));
+                List<WebElement> connectButtons = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(), "connectBtn")));
 
                 Collections.shuffle(connectButtons); // Shuffle to randomize the order
 
@@ -406,7 +401,7 @@ public class AccountDetailsPage {
                         Thread.sleep(2000);
 
                         // If popup appears
-                        WebElement sendNow = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"sendBtn")));
+                        WebElement sendNow = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "sendBtn")));
                         sendNow.click();
                         connectionCount++;
                         System.out.println("Connected: " + connectionCount);
@@ -423,26 +418,26 @@ public class AccountDetailsPage {
             }
             logger.info("In theUserSendConnectToRandomPeople completed, sent " + connectionCount + " connect requests");
 
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.error("Failed to send connect requests to random people", e);
             Assert.fail("Failed to send connect requests to random people: " + e.getMessage());
         }
     }
 
     public void theUserLikeRandomPosts() {
-        try{
+        try {
             logger.info("In theUserLikeRandomPosts started");
 
-            WebElement homeButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(),"linkedInhomeBtn")));
+            WebElement homeButton = driver.findElement(By.xpath(Util.getXpath(getClass().getSimpleName(), "linkedInhomeBtn")));
             homeButton.click();
             Thread.sleep(2000);
             // Wait for the home page to load
-            List<WebElement> likeBtn = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(),"likeBtn")));
+            List<WebElement> likeBtn = driver.findElements(By.xpath(Util.getXpath(getClass().getSimpleName(), "likeBtn")));
             Collections.shuffle(likeBtn); // Shuffle to randomize the order
             int likeCount = 0;
             for (WebElement btn : likeBtn) {
                 try {
-                    if (btn.isDisplayed() && btn.isEnabled())  {
+                    if (btn.isDisplayed() && btn.isEnabled()) {
                         if (likeCount >= 3) break; // Limit to 5 likes
                         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block: 'center'});", btn);
                         Thread.sleep(1000);
@@ -454,11 +449,101 @@ public class AccountDetailsPage {
                     logger.warn("Failed to like a post: " + e.getMessage());
                 }
             }
-         logger.info("In theUserLikeRandomPosts completed, liked " + likeCount + " posts");
+            logger.info("In theUserLikeRandomPosts completed, liked " + likeCount + " posts");
 
-        }catch (Exception e) {
+        } catch (Exception e) {
             logger.error("Failed to like random posts", e);
             Assert.fail("Failed to like random posts: " + e.getMessage());
         }
     }
+
+    public String SerAPIAIArticleGenerator(String topic) throws IOException {
+        //final String OPENAI_API_KEY = System.getProperty("openai.api.key");
+        String apiKey = System.getProperty("openai.api.key");
+        String encodedQuery = URLEncoder.encode(topic, StandardCharsets.UTF_8);
+        String apiUrl = "https://serpapi.com/search.json?q=" + encodedQuery + "&api_key=" + apiKey;
+
+        URL url = new URL(apiUrl);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+
+        BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        String inputLine;
+        StringBuilder response = new StringBuilder();
+
+        while ((inputLine = in.readLine()) != null) {
+            response.append(inputLine);
+        }
+        in.close();
+
+        return response.toString();
+
+    }
+
+    public String OpenAIArticleGenerator(String prompt) throws IOException, InterruptedException {
+        String OPENAI_API_KEY = System.getProperty("OPENAI_API_KEY");
+        int maxRetries = 5;
+        int retryDelay = 2000; // start with 2 seconds
+
+        for (int i = 0; i < maxRetries; i++) {
+            HttpURLConnection connection = (HttpURLConnection) new URL("https://api.openai.com/v1/chat/completions").openConnection();
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Authorization", "Bearer " + OPENAI_API_KEY);
+            connection.setDoOutput(true);
+
+            String requestBody = """
+        {
+          "model": "gpt-3.5-turbo",
+          "messages": [{"role": "user", "content": "%s"}],
+          "temperature": 0.7
+        }
+        """.formatted(prompt);
+
+            try (OutputStream os = connection.getOutputStream()) {
+                os.write(requestBody.getBytes(StandardCharsets.UTF_8));
+            }
+
+            int responseCode = connection.getResponseCode();
+
+            if (responseCode == 429) {
+                System.out.println("Rate limit hit. Retrying in " + retryDelay + "ms...");
+                Thread.sleep(retryDelay);
+                retryDelay *= 2; // exponential backoff
+            } else if (responseCode == 200) {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
+                    StringBuilder response = new StringBuilder();
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                    }
+                    return response.toString();
+                }
+            } else {
+                throw new IOException("API error: HTTP " + responseCode);
+            }
+        }
+
+        throw new IOException("Failed after retries due to rate limits");
+    }
+
+    private static String extractContentFromResponse(String json) {
+        // Very basic extraction for demonstration (not recommended for production)
+        int start = json.indexOf("\"content\":\"") + 11;
+        int end = json.indexOf("\"", start);
+        if (start < 0 || end < 0) return "No content found in response.";
+        return json.substring(start, end).replace("\\n", "\n");
+    }
+
+
+
+
+
+    public void theUserCreatesANewArticleWithAIGeneratedContent() throws IOException, InterruptedException {
+        String article = OpenAIArticleGenerator("Top 10 Selenium Interview Questions");
+        System.out.println(article);
+    }
+
+
+
 }
