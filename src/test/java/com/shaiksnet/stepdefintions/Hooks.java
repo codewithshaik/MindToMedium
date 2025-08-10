@@ -56,7 +56,7 @@ public class Hooks {
         String scenarioName = FilenameUtils.getBaseName(scenario.getUri().toString());
         String oldScenarioName = Util.getProperty("scenarioName");
         boolean headlessoption = Boolean.parseBoolean(Util.getProperty("HeadlessMode"));
-        String currentTag = System.getProperty("cucumber.filter.tags");
+
 
         //proxy
 
@@ -91,13 +91,13 @@ public class Hooks {
                 HashMap<String, Object> chromePrefs = new HashMap<>();
                 chromePrefs.put("plugins.always_open_pdf_externally", true);
                 driver = new ChromeDriver(options);
-                if(currentTag.contains("git")) {
+
                     Proxy proxy = new Proxy();
                     proxy.setHttpProxy(getRandomProxy()).setSslProxy(getRandomProxy());
                     options.setProxy(proxy);
                     options.addArguments("--disable-blink-features=AutomationControlled");
                     options.addArguments("user-agent=" + getRandomUserAgent());
-                }
+
 
 
 
